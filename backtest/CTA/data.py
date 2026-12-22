@@ -176,3 +176,37 @@ def hip3():
         return (pd.DataFrame(px).sort_index().asfreq('D'), pd.DataFrame(dv).sort_index().asfreq('D'),
                 pd.DataFrame(fd), {s: g for s, g in found.items() if s in px})
     return _cached('hip3', f)
+
+
+def hl_funding(coin, start='2023-05-01'):
+    """Hyperliquid 시간당 펀딩 → 일 합계. 480시간씩 나눠 동시에 수집."""
+    def f():
+        t0, now = int(pd.Timestamp(start).timestamp() * 1000), int(time.time() * 1000)
+        step = 480 * 3_600_000
+        def part(a):
+            return _hl({'type': 'fundingHistory', 'coin': coin, 'startTime': a, 'endTime': min(a + step - 1, now)})
+        with ThreadPoolExecutor(4) as ex:
+            rows = [r for b in ex.map(part, range(t0, now, step)) for r in b]
+        x = pd.Series([float(r['fundingRate']) for r in rows],
+                      index=pd.to_datetime([r['time'] for r in rows], unit='ms') - pd.Timedelta('1min'))
+        return x[~x.index.duplicated()].resample('D').sum(min_count=1)
+    return _cached(f'hlfund_{coin}', f)
+
+
+def hl_daily(coin):
+    """Hyperliquid 일봉 → DataFrame[close, dv]. 진행 중인 오늘 봉 제외."""
+    def f():
+        c = _hl({'type': 'candleSnapshot', 'req': {'coin': coin, 'interval': '1d', 'startTime': 0,
+                                                  'endTime': int(time.time() * 1000)}})
+        d = pd.DataFrame({'close': [float(x['c']) for x in c], 'v': [float(x['v']) for x in c]},
+                         index=pd.to_datetime([x['t'] for x in c], unit='ms'))
+        d['dv'] = d.close * d.pop('v')
+        return d[d.index < pd.Timestamp.now('UTC').tz_localize(None).normalize()]
+    return _cached('hlday_' + re.sub(r'\W', '_', coin), f)
+
+
+def hl_spot_name(token):
+    """현물 토큰명(UBTC 등) → USDC 페어의 캔들 조회용 이름."""
+    m = _hl({'type': 'spotMeta'})
+    ix = {t['name']: t['index'] for t in m['tokens']}
+    return next(u['name'] for u in m['universe'] if u['tokens'] == [ix[token], ix['USDC']])

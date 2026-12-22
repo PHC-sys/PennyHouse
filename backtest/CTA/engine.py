@@ -101,7 +101,7 @@ def target_weights(px, seg, ret, member, budget, rules, hip3=()):
     return w
 
 
-def simulate(tgt, ret, funding, rules, hip3=()):
+def simulate(tgt, ret, funding, rules, hip3=(), costs=None):
     """
     일별 시뮬레이션. funding = 롱이 하루에 내는 요율(결측이면 보수적 가정).
     Returns: DataFrame[ret, price, funding, cost, gross, turnover], 보유비중 DataFrame
@@ -109,6 +109,8 @@ def simulate(tgt, ret, funding, rules, hip3=()):
     cols = list(tgt.columns)
     cost = np.array([COST['hip3'] if c in hip3 else
                      COST['major'] if c in MAJORS else COST['alt'] for c in cols])
+    if costs is not None:            # 종목별 편도 비용 직접 지정
+        cost = np.array([costs[c] for c in cols])
     cost = cost * rules['cost_mult']
     T = tgt.shift(1 + rules['extra_lag']).fillna(0).values
     R, F = ret.values, funding.reindex(index=tgt.index, columns=cols).values
@@ -156,4 +158,15 @@ def sharpe_diff_ci(a, b, n=2000, block=30, seed=7):
         ix = ((st[:, None] + np.arange(block)) % L).ravel()[:L]
         s = X[ix].mean(0) / X[ix].std(0) * np.sqrt(ANN)
         out.append(s[1] - s[0])
+    return tuple(np.percentile(out, [5, 50, 95]))
+
+
+def sharpe_ci(a, n=2000, block=30, seed=7):
+    """단일 수익률의 샤프 90% 구간 (30일 블록 부트스트랩)."""
+    x, rng = a.values, np.random.default_rng(seed)
+    L, k = len(x), int(np.ceil(len(x) / block))
+    out = []
+    for _ in range(n):
+        ix = ((rng.integers(0, L, k)[:, None] + np.arange(block)) % L).ravel()[:L]
+        out.append(x[ix].mean() / x[ix].std() * np.sqrt(ANN))
     return tuple(np.percentile(out, [5, 50, 95]))
