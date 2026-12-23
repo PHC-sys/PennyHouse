@@ -77,3 +77,11 @@ python backtest/CTA/plot.py
 python -W ignore backtest/CTA/spot_long.py   # 현물 롱/선물 숏
 ```
 수치 전체: `results/summary.json`, 일별 수익률: `results/daily_returns.csv`
+
+## 보고 자료 (`report/`)
+`btc_cta_deck.pdf`(요약 덱 14쪽) · `btc_cta_book.pdf`(월별 일지 114쪽) · `btc_cta_replay.html`(매매 재생, 브라우저로 열기)
+```bash
+cd backtest/CTA/report && python -W ignore calc.py && CTA_FONT=/경로/PretendardVariable.woff2 python -W ignore build.py
+node pdf.js "$PWD/btc_cta_deck.html" btc_cta_deck.pdf 1280 720 && node pdf.js "$PWD/btc_cta_book.html" btc_cta_book.pdf 1123 794
+```
+세 파일 모두 `data.json` 하나에서 만든다. 보관 구간 검증은 아직 없으며 2026-12-22 이후가 첫 보관 구간.

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>비트코인 추세추종 매매 재생</title>
+<style>
+:root{--ink:#191919;--mut:#5f6368;--line:#e2e4e8;--bg:#f5f6f8;--card:#fff;--blue:#257de0;--org:#f47230}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-variant-numeric:tabular-nums}
+.wrap{max-width:1500px;margin:0 auto;padding:12px 16px 32px}.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0 10px;border-bottom:1px solid var(--line)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}#date{font-size:26px;font-weight:700;min-width:170px}#sit{flex:1;min-width:220px;color:var(--mut)}
+#zone{font-size:12px;padding:2px 8px;border-radius:10px;background:#e9eaec}#zone.v{background:#191919;color:#fff}
+button,select{font:inherit;color:var(--ink);background:#fff;border:1px solid #c9cdd3;border-radius:6px;padding:6px 10px;cursor:pointer;max-width:100%}button:hover,select:hover{border-color:#8d939b}
+#play{background:var(--ink);color:#fff;border-color:var(--ink);min-width:76px}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+input[type=range]{width:100%;margin:8px 0 0;accent-color:var(--ink)}label{display:flex;gap:5px;align-items:center;color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px;min-width:0}h2{font-size:15px;margin:0 0 2px}.sub{color:var(--mut);font-size:12.5px;margin:0 0 8px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}.kpi b{display:block;font-size:25px;line-height:1.25}.kpi span{color:var(--mut);font-size:12.5px}
+.main,.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:10px}.two{margin-top:10px}
+.cap{display:flex;height:120px;border-radius:6px;overflow:hidden;background:#d5d8dc;margin:6px 0 4px}.cap div{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;overflow:hidden;white-space:nowrap;font-size:12.5px;transition:width .12s}.cap b{font-size:17px}
+#say{font-size:14.5px;line-height:1.6;margin:10px 0 0}
+table{border-collapse:collapse;width:100%}th{font-weight:400;color:var(--mut);font-size:12px;text-align:right;padding:3px 6px;border-bottom:1px solid var(--line);white-space:nowrap}td{text-align:right;padding:5px 6px;border-bottom:1px solid #f0f1f3;white-space:nowrap}th:first-child,td:first-child{text-align:left}.scroll{overflow-x:auto}
+.up{color:#1a5fb0}.dn{color:#b84a12}.calc{background:var(--bg);border-radius:6px;padding:9px 12px;font-size:14px;margin-top:8px;line-height:1.6}
+svg{width:100%;display:block}svg text{font:11.5px "Apple SD Gothic Neo","Malgun Gothic",sans-serif;fill:var(--mut)}#pc{height:230px}#ch{height:300px;cursor:ew-resize;touch-action:none}#dd{height:90px;cursor:ew-resize;touch-action:none}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;margin-bottom:4px}.leg i{display:inline-block;width:16px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.note p{margin:4px 0;color:var(--mut);font-size:12.5px}details.intro{margin-top:12px}details.intro>summary{cursor:pointer;list-style:none;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}details.intro>summary::-webkit-details-marker{display:none}summary b{font-size:16px}
+.lead{font-size:15px;margin:10px 0 6px;line-height:1.6}.intro h3{font-size:14px;margin:16px 0 6px}.intro p{margin:4px 0;line-height:1.6}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin:6px 0}.step{background:var(--bg);border-radius:6px;padding:8px 10px;font-size:13px}.step b{display:block;margin-bottom:2px}.step span{color:var(--mut)}
+@media(max-width:1000px){.main,.two{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.wrap{padding:8px 16px 24px}#date{font-size:21px;min-width:130px}.kpi b{font-size:20px}.bar button{padding:5px 7px}.bar{position:static}}
+</style></head><body><div class="wrap">
+<div class="bar"><div class="row"><div id="date"></div><span id="zone"></span><div id="sit"></div></div>
+<div class="row" style="margin-top:6px"><button id="pr">◀◀ 매매</button><button id="pd" title="←">◀ 하루</button><button id="play">재생</button><button id="nd" title="→">하루 ▶</button><button id="nr">매매 ▶▶</button>
+<select id="spd" aria-label="재생 속도"><option value="4">느리게 (1초에 4일)</option><option value="12" selected>보통 (1초에 12일)</option><option value="45">빠르게 (1초에 45일)</option></select>
+<select id="ev" aria-label="사건으로 이동"><option value="">사건으로 이동</option></select><label><input type="checkbox" id="stop">방향이 바뀌면 잠깐 멈춤</label></div>
+<input type="range" id="sl" min="0" value="0" aria-label="날짜"></div>
+<details class="card intro" id="intro" open><summary><b>이 전략은 어떻게 돌아가나</b><span class="sub" style="margin:0">처음 보시면 먼저 읽어 주세요 · 눌러서 접기/펴기</span></summary><div id="ib"></div></details>
+<div class="kpis"><div class="card kpi"><span id="k1t"></span><b id="k1"></b><span id="k1s"></span></div><div class="card kpi"><span>처음(2018.01)부터 누적</span><b id="k2"></b><span id="k2s"></span></div><div class="card kpi"><span>고점 대비 현재 낙폭</span><b id="k3"></b><span id="k3s"></span></div><div class="card kpi"><span>오늘 하루</span><b id="k4"></b><span id="k4s"></span></div></div>
+<div class="main"><div class="card"><h2>지금 들고 있는 것</h2><p class="sub">막대 전체 = 내 자본 100%. 숏은 자본을 담보로 걸고 파는 것이라 막대 위에 겹쳐 표시합니다</p><div class="cap" id="cap"></div><p class="sub" id="caps"></p><p id="say"></p></div>
+<div class="card"><h2>왜 이 비중인가</h2><p class="sub">전날 종가까지의 정보만 씁니다. 세로 점선이 20·60·120일 전, 오른쪽 끝 점이 전날 종가</p><svg id="pc"></svg><div class="scroll"><table id="st"></table></div><div class="calc" id="calc"></div></div></div>
+<div class="two"><div class="card"><h2>최근 매매</h2><p class="sub" id="ts"></p><div class="scroll"><table id="tt"></table></div></div>
+<div class="card"><h2>누적 수익률</h2><p class="sub">세로축은 배율(로그) 눈금입니다. 그래프를 누르거나 끌어도 날짜가 움직이고, 그날 이후는 가려 둡니다. 회색 띠는 선물 펀딩 실데이터가 없는 가상 구간입니다</p><div class="leg" id="leg"></div><svg id="ch"></svg><div class="sub" style="margin:6px 0 0">고점 대비 낙폭</div><svg id="dd"></svg></div></div>
+<div class="card note" style="margin-top:10px"><h2>읽기 전에</h2><div id="notes"></div></div>
+</div><script>
+const D=/*DATA*/null;
+const $=i=>document.getElementById(i),R=D.rules,LB=R.lookbacks,N=D.px.length,S0=D.start_i,Z=N-S0,px=D.px;
+// ── 종가만으로 전략 전체를 다시 계산 (파이썬 엔진과 별개 구현) ──
+const rs=px.map((v,i)=>i?v/px[i-1]-1:0),sig=[],vol=[],tgt=[];
+for(let i=0;i<N;i++){if(i<120){sig.push(null);vol.push(null);tgt.push(0);continue}
+ const g=LB.map(n=>Math.sign(px[i]-px[i-n]));let m=0;for(let j=i-59;j<=i;j++)m+=rs[j];m/=60;let v=0;for(let j=i-59;j<=i;j++)v+=(rs[j]-m)**2;
+ v=Math.sqrt(v/59*365);sig.push(g);vol.push(v);let w=g.reduce((a,b)=>a+b)/3*R.target_vol/v;tgt.push(Math.max(-R.max_gross,Math.min(1,w)))}
+const hold=[],pre=[],pnl=[],E=[1],B=[1],O=[1],fd=[],co=[];let hs=0,hp=0,err=0;
+for(let i=0;i<N;i++){const t=i?tgt[i-1]:0,step=(t,h)=>Math.abs(t-h)>R.band*Math.abs(t)||Math.sign(t)!==Math.sign(h)?t:h;
+ const ns=step(Math.max(t,0),hs),np=step(Math.min(t,0),hp),c=Math.abs(ns-hs)*D.cost.spot+Math.abs(np-hp)*D.cost.perp,rp=D.rp[i]??0,fu=-np*(D.fu[i]??0),r=ns*rs[i]+np*rp+fu-c;
+ pre.push(hs+hp);hold.push(ns+np);pnl.push(r);fd.push(fu);co.push(c);hs=ns*(1+rs[i])/(1+r);hp=np*(1+rp)/(1+r);
+ if(i>=S0){E.push(E.at(-1)*(1+r));B.push(B.at(-1)*(1+rs[i]));O.push(O.at(-1)*(1+D.so[i]))}}
+let ee=1;for(let i=S0;i<N;i++){ee*=1+D.ret[i];err=Math.max(err,Math.abs(E[i-S0+1]/ee-1))}
+window.__err=err;if(err>1e-4)console.error("엔진과 다릅니다",err);
+const trd=co.map((c,i)=>c>0),PK=[0],DD=[0];for(let k=1;k<=Z;k++){PK.push(E[k]>=E[PK[k-1]]?k:PK[k-1]);DD.push(E[k]/E[PK[k]]-1)}
+const flip=[];{let last=S0;for(let i=0;i<N;i++){if(i&&Math.sign(hold[i])!==Math.sign(hold[i-1]))last=i;flip.push(Math.max(last,S0))}}
+const pc=(v,n=1)=>{const s=(Math.abs(v)*100).toLocaleString("en",{minimumFractionDigits:n,maximumFractionDigits:n});return(+s.replace(/,/g,"")===0?"":v<0?"−":"+")+s+"%"},dt=s=>s.replaceAll("-","."),usd=v=>"$"+Math.round(v).toLocaleString("en"),cls=v=>v>0?"up":v<0?"dn":"";
+let T=0,playing=false,acc=0,last=0,pause=0;const el=(h)=>h;
+function draw(){const i=S0+T,k=T+1,w=hold[i],t=i?tgt[i-1]:0,f0=flip[i],e0=E[f0-S0],p=E[k]/e0-1,b=px[i]/px[f0-1]-1;
+ $("date").textContent=dt(D.days[i]);$("sl").value=T;$("sl").setAttribute("aria-valuetext",D.days[i]);const hl=i>=D.hl_i;$("zone").textContent=hl?"HL 구간":"가상 구간";$("zone").className=hl?"v":"";
+ const ev=D.ev.filter(e=>e[0]<=D.days[i]).pop(),near=ev&&(Date.parse(D.days[i])-Date.parse(ev[0]))/864e5<=10;
+ $("sit").textContent=(trd[i]?`오늘 시작에 매매: ${pc(pre[i])} → ${pc(w)}`:"매매 없음, 그대로 보유")+(near?` · ${ev[1]} (${dt(ev[0]).slice(5)})`:"")+" · 결과는 그날 종가(UTC) 기준";
+ $("k1t").textContent=`이번 ${w>0?"롱":"숏"} ${i-f0+1}일째 손익`;$("k1").textContent=pc(p,2);$("k1s").textContent=`같은 기간 BTC ${pc(b)} · ${dt(D.days[f0])} 시작`;
+ $("k2").textContent=pc(E[k]-1);$("k2s").textContent=`1만 달러 → ${usd(E[k]*1e4)} · BTC 보유 ${pc(B[k]-1)}`;
+ $("k3").textContent=pc(DD[k]);$("k3s").textContent=DD[k]<-5e-4?`고점 ${dt(D.days[S0+PK[k]-1]||D.days[S0])}`:"지금이 고점";
+ $("k4").textContent=pc(pnl[i],2);$("k4s").textContent=`BTC ${pc(rs[i],2)} · 펀딩 ${pc(fd[i],3)} · 비용 ${pc(-co[i],3)}`;
+ const a=Math.min(1,Math.abs(w)),eq=E[T]*1e4,big=a>.16;
+ $("cap").innerHTML=`<div style="width:${a*100}%;background:${w>0?"#257de0":"#f47230"};color:${w>0?"#fff":"#191919"}">${big?`<b>${pc(w,0)}</b>${w>0?"BTC 현물":"BTC 선물 숏"}`:""}</div><div style="flex:1"><b>${((w>0?1-w:1)*100).toFixed(0)}%</b>${w>0?"현금":"현금 (숏 담보 포함)"}</div>`;
+ $("caps").textContent=`자본이 ${usd(eq)}라면 ${w>0?"현물":"선물 숏"} ${usd(Math.abs(w)*eq)} · 목표 비중 ${pc(t)}, 실제 ${pc(w)}`;
+ const g=sig[i-1],up=g.filter(x=>x>0).length,v=vol[i-1];
+ $("say").innerHTML=up===3?"세 기간 모두 올랐습니다. <b>풀 롱</b>입니다.":up===0?"세 기간 모두 내렸습니다. <b>풀 숏</b>입니다.":`${up}개 기간은 오르고 ${3-up}개는 내렸습니다. 신호가 엇갈려 <b>${up>1?"롱":"숏"}을 1/3만</b> 듭니다.`;
+ $("say").innerHTML+=` 최근 변동성이 연 ${(v*100).toFixed(0)}%라 풀 포지션이 자본의 ${(R.target_vol/v*100).toFixed(0)}%입니다.`+(trd[i]?"":` 목표와 차이가 20% 안이라 오늘은 매매하지 않았습니다.`);
+ $("st").innerHTML="<tr><th>비교 시점</th><th>그때 가격</th><th>전날 종가</th><th>변화</th><th>신호</th></tr>"+LB.map((n,j)=>{const q=px[i-1-n],c=px[i-1]/q-1;return`<tr><td>${n}일 전 (${dt(D.days[i-1-n]).slice(2)})</td><td>${usd(q)}</td><td>${usd(px[i-1])}</td><td class="${cls(c)}">${pc(c)}</td><td><b>${g[j]>0?"+1":"−1"}</b></td></tr>`}).join("");
+ const av=g.reduce((x,y)=>x+y)/3;$("calc").innerHTML=`목표 비중 = 신호 평균 <b>${av>0?"+":"−"}${Math.abs(av).toFixed(2)}</b> × 20% ÷ 변동성 <b>${(v*100).toFixed(1)}%</b> = <b>${pc(t)}</b>`;
+ price(i);trades(i);chart()}
+function price(i){const s=$("pc"),W=s.clientWidth,H=s.clientHeight,L=52,Rr=10,a=i-1-130,xs=px.slice(a,i),lo=Math.min(...xs)*.98,hi=Math.max(...xs)*1.02,X=j=>L+(j-a)/130*(W-L-Rr),Y=v=>8+(hi-v)/(hi-lo)*(H-32);let h="";
+ for(let q=1;q<4;q++){const v=lo+(hi-lo)*q/4;h+=`<line x1="${L}" x2="${W-Rr}" y1="${Y(v)}" y2="${Y(v)}" stroke="#eceef1"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${v>=1e4?(v/1e3).toFixed(0)+"k":(v/1e3).toFixed(1)+"k"}</text>`}
+ h+=`<path d="M${xs.map((v,j)=>X(a+j).toFixed(1)+","+Y(v).toFixed(1)).join("L")}" fill="none" stroke="#191919" stroke-width="2"/><line x1="${L}" x2="${W-Rr}" y1="${Y(px[i-1])}" y2="${Y(px[i-1])}" stroke="#8d939b" stroke-dasharray="4 3"/>`;
+ for(const n of LB){const j=i-1-n,u=px[i-1]>px[j];h+=`<line x1="${X(j)}" x2="${X(j)}" y1="8" y2="${H-24}" stroke="#b0b4ba" stroke-dasharray="2 3"/><circle cx="${X(j)}" cy="${Y(px[j])}" r="5" fill="${u?"#257de0":"#f47230"}" stroke="#fff" stroke-width="2"/><text x="${X(j)}" y="${H-8}" text-anchor="middle">${n}일 전</text>`}
+ s.innerHTML=h+`<circle cx="${X(i-1)}" cy="${Y(px[i-1])}" r="5" fill="#191919" stroke="#fff" stroke-width="2"/>`}
+const TL=[];for(let i=S0;i<N;i++)if(trd[i])TL.push(i);
+function trades(i){const L=TL.filter(x=>x<=i);$("ts").textContent=`지금까지 ${L.length}번 매매했습니다. 체결은 전날 종가로 가정합니다`;
+ $("tt").innerHTML="<tr><th>날짜</th><th>체결가</th><th>비중 변화</th><th>이유</th><th>비용</th></tr>"+L.slice(-11).reverse().map(x=>{const a=pre[x],b=hold[x],why=Math.sign(a)!==Math.sign(b)?(a===0?"첫 매수·매도":b>0?"숏 → 롱 전환":"롱 → 숏 전환"):Math.abs(b)>Math.abs(a)?"목표보다 작아 늘림":"목표보다 커 줄임";return`<tr><td>${dt(D.days[x])}</td><td>${usd(px[x-1])}</td><td>${pc(a)} → <b>${pc(b)}</b></td><td>${why}</td><td>${pc(-co[x],3)}</td></tr>`}).join("")}
+const ALL=[...E,...B,...O],lo=Math.log(Math.min(...ALL)*.92),hi=Math.log(Math.max(...ALL)*1.08);
+function chart(){const s=$("ch"),W=s.clientWidth,H=s.clientHeight,L=54,Rr=10,X=k=>L+k/Z*(W-L-Rr),Y=v=>10+(hi-Math.log(v))/(hi-lo)*(H-34),k=T+1,stp=Math.max(1,Math.floor(Z/900)),zx=X(D.hl_i-S0);
+ const P=(a,y)=>{let o="";for(let j=0;j<=k;j+=stp)o+=(o?"L":"M")+X(j).toFixed(1)+","+y(a[j]).toFixed(1);return o+`L${X(k).toFixed(1)},${y(a[k]).toFixed(1)}`};
+ let h=`<rect x="${L}" y="10" width="${zx-L}" height="${H-34}" fill="#eceef1" opacity=".6"/><text x="${zx+5}" y="21">HL 구간 →</text>`;
+ for(const v of[.25,.5,1,2,4,8])h+=`<line x1="${L}" x2="${W-Rr}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v===1?"#b0b4ba":"#e2e4e8"}"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${v}×</text>`;
+ let yr="";for(let y=2018;y<2027;y++){const j=D.days.indexOf(y+"-01-01")-S0;yr+=`<text x="${X(j)}" y="${H-6}" text-anchor="${j?"middle":"start"}">${W<520?"’"+(y%100):y}</text>`}
+ s.innerHTML=h+yr+`<path d="${P(B,Y)}" fill="none" stroke="#b0b4ba" stroke-width="1.5"/><path d="${P(O,Y)}" fill="none" stroke="#257de0" stroke-width="1.5"/><path d="${P(E,Y)}" fill="none" stroke="#191919" stroke-width="2.2"/><line x1="${X(k)}" x2="${X(k)}" y1="10" y2="${H-24}" stroke="#191919" stroke-dasharray="3 3"/><circle cx="${X(k)}" cy="${Y(E[k])}" r="4"/>`;
+ $("leg").innerHTML=[["#191919","전략",E],["#257de0","현물 롱만",O],["#b0b4ba","BTC 보유",B]].map(([c,n,a])=>`<span><i style="background:${c}"></i>${n} ${pc(a[k]-1)}</span>`).join("");
+ const d=$("dd"),h2=d.clientHeight,Yd=v=>6-v/.2*(h2-14);d.innerHTML=[0,-.1,-.2].map(v=>`<line x1="${L}" x2="${W-Rr}" y1="${Yd(v)}" y2="${Yd(v)}" stroke="#e2e4e8"/><text x="${L-6}" y="${Yd(v)+4}" text-anchor="end">${v?"−"+(-v*100):0}%</text>`).join("")+`<path d="${P(DD,Yd)}" fill="none" stroke="#191919" stroke-width="1.5"/><line x1="${X(k)}" x2="${X(k)}" y1="0" y2="${h2}" stroke="#191919" stroke-dasharray="3 3"/>`}
+const go=t=>{T=Math.max(0,Math.min(Z-1,t));draw()},stopP=()=>{playing=false;$("play").textContent="재생"};
+$("sl").max=Z-1;$("sl").oninput=e=>{stopP();go(+e.target.value)};$("pd").onclick=()=>{stopP();go(T-1)};$("nd").onclick=()=>{stopP();go(T+1)};
+$("nr").onclick=()=>{stopP();const x=TL.find(x=>x>S0+T);if(x)go(x-S0)};$("pr").onclick=()=>{stopP();const x=TL.filter(x=>x<S0+T).pop();if(x)go(x-S0)};
+D.ev.forEach(e=>$("ev").add(new Option(dt(e[0])+" "+e[1],D.days.indexOf(e[0])-S0)));$("ev").onchange=e=>{if(e.target.value!==""){stopP();go(+e.target.value);e.target.value=""}};
+function tick(n){if(!playing)return;const d=Math.min(100,n-last);last=n;if(n>=pause){acc+=d/1000*+$("spd").value;let m=Math.floor(acc);acc-=m;while(m-->0&&T<Z-1){T++;if($("stop").checked&&flip[S0+T]===S0+T){pause=n+1200;acc=0;break}}draw()}if(T>=Z-1){stopP();return}requestAnimationFrame(tick)}
+$("play").onclick=()=>{if(playing)return stopP();if(T>=Z-1)T=0;playing=true;$("play").textContent="멈춤";last=performance.now();acc=0;pause=0;requestAnimationFrame(tick)};
+for(const id of["ch","dd"]){const s=$(id),mv=e=>{const r=s.getBoundingClientRect();stopP();go(Math.round((e.clientX-r.left-54)/(r.width-64)*Z)-1)};s.onpointerdown=e=>{s.setPointerCapture(e.pointerId);mv(e)};s.onpointermove=e=>{if(e.buttons)mv(e)}}
+addEventListener("keydown",e=>{if(/INPUT|SELECT|BUTTON/.test(e.target.tagName))return;if(e.key==="ArrowLeft"){stopP();go(T-1)}if(e.key==="ArrowRight"){stopP();go(T+1)}if(e.key===" "){e.preventDefault();$("play").click()}});addEventListener("resize",draw);
+const M=D.M,sh=v=>v.toFixed(2).replace("-","−"),nm={3:"+3 모두 상승",1:"+1 두 개 상승","-1":"−1 두 개 하락","-3":"−3 모두 하락"};
+$("ib").innerHTML=`<p class="lead"><b>한 줄로:</b> 비트코인이 오르는 추세면 현물을 사고, 내리는 추세면 선물로 숏을 잡습니다. 시장이 거칠수록 작게, 잔잔할수록 크게 들어 위험을 일정하게 맞춥니다.</p>
+<p>왜 생기나(해석): 정보가 가격에 천천히 반영되고, 사람들이 뒤늦게 몰리고, 강제 청산이 움직임을 키우면 추세가 이어집니다. 확인된 사실이 아니라 해석입니다.</p>
+<h3>매일 이렇게 돌아갑니다 (UTC 0시 = 한국 오전 9시)</h3><div class="flow">${[["① 종가 확정","비트코인 하루 종가"],["② 추세 세 개","20·60·120일 전보다 올랐으면 +1, 내렸으면 −1"],["③ 변동성","최근 60일 움직임을 연 단위로"],["④ 목표 비중","신호 평균 × 20% ÷ 변동성"],["⑤ 매매할까","목표에서 20% 넘게 벗어나거나 방향이 바뀔 때만"],["⑥ 체결","롱은 현물, 숏은 무기한 선물"]].map(x=>`<div class="step"><b>${x[0]}</b><span>${x[1]}</span></div>`).join("")}</div>
+<h3>언제 벌고 언제 못 버나</h3><div class="scroll"><table><tr><th>추세 점수</th><th>시간 비중</th><th>평균 포지션</th><th>그때 BTC (연)</th><th>전략 기여 (연)</th></tr>${D.states.map(s=>`<tr><td>${nm[s.score]}</td><td>${(s.share*100).toFixed(0)}%</td><td>${pc(s.w,0)}</td><td>${pc(s.btc,0)}</td><td><b>${pc(s.contrib)}</b></td></tr>`).join("")}</table></div>
+<p style="margin-top:8px">세 신호가 모두 같은 방향일 때 거의 다 법니다. 엇갈릴 때는 본전 수준입니다. 이익 난 달은 ${M.full.months}달 중 ${M.full.win}달(${(M.full.win/M.full.months*100).toFixed(0)}%)뿐입니다. <b>자주 조금 잃고 가끔 크게 버는</b> 전략이라, 한 달 결과로 판단하면 안 됩니다.</p>`;
+const ln=(t,m,h)=>`<p><b>${t}</b> 전략 연 ${pc(m.cagr)}, 샤프 ${sh(m.sharpe)}, 변동성 ${(m.vol*100).toFixed(0)}%, 최대 낙폭 ${pc(m.mdd)} · BTC 보유 연 ${pc(h.cagr)}, 최대 낙폭 ${pc(h.mdd)}</p>`;
+$("notes").innerHTML=ln("가상 구간 2018.01–2023.05.10",M.hyp,D.H.hyp)+ln("HL 구간 2023.05.11–2026.12.21",M.hl,D.H.hl)+ln("전체",M.full,D.H.full)+
+`<p><b>백테스트입니다</b> 실제 체결이 아닙니다. 규칙을 정한 뒤 처음 보는 자료로 확인하는 보관 구간 검증은 아직 없습니다. 규칙을 고정한 2026.12.22 이후가 첫 보관 구간입니다.</p>
+<p><b>확실하지 않습니다</b> HL 구간 샤프의 95% 신뢰구간은 ${sh(M.hl.ci[0])}~${sh(M.hl.ci[1])}로 0을 포함합니다(t ${sh(M.hl.t)}). 2026년 12월 급락을 빼면 샤프 ${sh(M.hl_nov.sharpe)}입니다.</p>
+<p><b>가상 구간</b> Hyperliquid 펀딩 이력이 없는 때입니다. 바이낸스 현물 가격으로 숏까지 계산했고, 숏이 받는 펀딩은 0으로 두었습니다.</p>
+<p><b>HL 구간</b> 선물 가격과 펀딩은 Hyperliquid, 현물 가격은 바이낸스입니다. Hyperliquid 현물 BTC(UBTC)는 2025년 2월 상장이라 그 전의 현물 롱은 그대로 따라 할 수 없었던 결과입니다.</p>
+<p><b>비용</b> 편도 현물 0.12%, 선물 0.075%(수수료 + 슬리피지 가정). 현금 이자 0. 숏 청산과 장중 급변, UBTC 브릿지·수탁 위험은 반영하지 않았습니다.</p>
+<p><b>현물 롱만</b> 하락 추세에 숏 대신 현금을 드는 비교용입니다. HL 구간 샤프 ${sh(D.O.hl.sharpe)}, 최대 낙폭 ${pc(D.O.hl.mdd)}로 전략과 비슷해, 숏이 꼭 필요한지는 아직 결론이 없습니다.</p>
+<p><b>검산</b> 이 화면은 저장된 결과를 그리는 게 아니라 일별 종가와 펀딩으로 신호·비중·자산을 처음부터 다시 계산합니다. 파이썬 엔진의 자산 곡선과 최대 차이 ${(err*100).toFixed(5)}%. "현물 롱만"은 엔진 값을 그대로 씁니다.</p>`;
+go(0);
+</script></body></html>
